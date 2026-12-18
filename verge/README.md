@@ -5,7 +5,7 @@
 | 类型 | 语法 | 放什么 |
 | --- | --- | --- |
 | Merge | 普通 YAML 顶层键，直接深合并 | `rule-providers`（规则集的下载地址）。**不要放 `dns`**，原因见仓库根目录 README 的 DNS 一节 |
-| Rules | `prepend:` / `append:` / `delete:` | 三条 `RULE-SET` 规则 |
+| Rules | `prepend:` / `append:` / `delete:` | 四条 `RULE-SET`，依次匹配直连、日本、Gemini、通用代理。确认有 `Google` 组 |
 | Groups | `prepend:` / `append:` / `delete:` | `🗾Japan` 策略组 |
 | Proxies | `prepend:` / `append:` / `delete:` | 本项目用不到 |
 
