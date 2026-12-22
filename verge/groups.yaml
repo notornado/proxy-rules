@@ -1,7 +1,31 @@
 # Profile Enhancement Groups Template for Clash Verge
-# 订阅里没有日本节点组，从全部节点按名字筛一个出来
+# 首次应用时为 Claude 选回原 AI 节点。其余三组默认跟随 Proxies。
 
 prepend:
+  - name: GPT
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: Gemini
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: Claude
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: 其他 AI
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
   - name: 🗾Japan
     type: select
     include-all: true

@@ -8,7 +8,10 @@
 | --- | --- | --- |
 | `my-direct.list` | 局域网、极空间 NAS 云服务、特斯拉 API（TeslaMate）、Cloudflare Tunnel、Steam 下载 | `DIRECT` |
 | `my-japan.list` | pixiv / DLsite / DMM / ニコニコ动画 等需要日本出口的站点 | 日本节点组（`🗾Japan`） |
-| `my-gemini.list` | Gemini 相关域名 | `Google`（客户端须有同名组） |
+| `my-gpt.list` | ChatGPT、Codex、OpenAI API 和部分实时通信地址 | `GPT` → `Proxies` |
+| `my-gemini.list` | Gemini、AI Studio、Antigravity 专用接口 | `Gemini` → `Proxies` |
+| `my-claude.list` | Claude、Claude Code 和 Anthropic API | `Claude` → 原 `AI` 所选节点 |
+| `my-ai-other.list` | Perplexity、微软 Copilot、Chorus、Grok / xAI | `其他 AI` → `Proxies` |
 | `my-proxy.list` | Steam 商店 / 社区 / 静态资源；OneDrive 网页入口（DNS 污染）；微软账户页 account.microsoft.com | 主代理组（`Proxies`） |
 
 格式为 Clash `classical` rule-provider：**每行只有匹配条件，不带策略**，同一份文件 Shadowrocket（Surge 语法）也能直接用。
@@ -21,7 +24,10 @@
 ```
 https://raw.githubusercontent.com/notornado/proxy-rules/main/my-direct.list
 https://raw.githubusercontent.com/notornado/proxy-rules/main/my-japan.list
+https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gpt.list
 https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gemini.list
+https://raw.githubusercontent.com/notornado/proxy-rules/main/my-claude.list
+https://raw.githubusercontent.com/notornado/proxy-rules/main/my-ai-other.list
 https://raw.githubusercontent.com/notornado/proxy-rules/main/my-proxy.list
 ```
 
@@ -29,22 +35,23 @@ https://raw.githubusercontent.com/notornado/proxy-rules/main/my-proxy.list
 
 ### Clash Verge Rev（Mac / PC）
 
-见 [`verge/README.md`](verge/)。这个版本的 Verge 把增强配置拆成 Merge / Rules / Groups 三种类型，
-语法各不相同：`rule-providers` 放 Merge，四条 `RULE-SET` 放 Rules，`🗾Japan` 组放 Groups。
-**在 Merge 里写 `prepend-rules` 不生效**，坑的细节记在那个 README 里。
+见 [Verge 操作步骤](verge/README.md)。先记下原 `AI` 节点，合并 Merge、Groups、Rules 和 Script 后一起应用。首次选回 Claude 节点。只更新列表不会创建策略组。
 
-### mihomo（NAS 旁路由）
+### mihomo
 
-`config.yaml` 里定义四个 `rule-providers`。先保留局域网直连，再按顺序插入以下规则，最后衔接订阅分流及其兜底规则。确认所有策略组在目标配置中存在。
+定义七个 `rule-providers` 和四个可手选的 AI 业务组，可参考 [Merge](verge/merge.yaml) 和 [Groups](verge/groups.yaml) 的 `prepend` 内容。保留局域网直连，按下列顺序插在订阅规则前面。将订阅中旧 `AI` 目标改为 `其他 AI`，Claude 进程改为 `Claude`。确认没有残留依赖再移除旧组。为 Claude 选回原节点。
 
 ```yaml
 - RULE-SET,my-direct,DIRECT
 - RULE-SET,my-japan,🗾Japan
-- RULE-SET,my-gemini,Google
+- RULE-SET,my-gpt,GPT
+- RULE-SET,my-gemini,Gemini
+- RULE-SET,my-claude,Claude
+- RULE-SET,my-ai-other,其他 AI
 - RULE-SET,my-proxy,Proxies
 ```
 
-首次启动前把四个 `.list` 预先放到配置目录的 `ruleset/` 下，避免拉不到 GitHub 时启动失败。
+首次启动前把七份 `.list` 预先放到配置目录的 `ruleset/` 下。各端的 `Proxies` 可独立选节点。共享的 Google 登录、通用云服务等沿用各端原有规则，并非进程内全部流量都走同一组。
 
 ### Stash（iPhone）
 
@@ -54,12 +61,11 @@ https://raw.githubusercontent.com/notornado/proxy-rules/main/my-proxy.list
 https://link.stash.ws/install-override/raw.githubusercontent.com/notornado/proxy-rules/main/stash/override.stoverride
 ```
 
-改覆写只改 [`stash/override.stoverride`](stash/override.stoverride)，手机上在覆写列表里点更新即可。
+已有安装请更新并启用 [覆写](stash/override.stoverride)。要求订阅包含 `Proxies` 和 `AI`，且未定义同名的四个新组。Stash 前插规则，原 `AI` 仍可见。Claude 首项借用它的选择，建议直接选回原节点，以便以后独立切换。检查其余三组首选 `Proxies`。
 
 ### Shadowrocket（iPhone / iPad）
 
-配置 → 规则 → 添加规则集。按表格顺序添加四条，放在通用分流规则之前，分别选
-`DIRECT` / 日本节点组 / `Google` / 主代理组，然后手动更新一次规则集。
+先按表中策略建立四个手选组。配置 → 规则 → 添加规则集，按上面的七条顺序指定目标，放在通用分流规则之前，再手动更新一次。
 
 ## DNS：节点入口域名必须按订阅的方式解析
 

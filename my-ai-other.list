@@ -1,0 +1,7 @@
+# 其他 AI 服务。仅匹配微软 Copilot，不改 GitHub Copilot。
+DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,pplx.ai
+DOMAIN,copilot.microsoft.com
+DOMAIN-SUFFIX,chorus.sh
+DOMAIN-SUFFIX,x.ai
+DOMAIN-SUFFIX,grok.com

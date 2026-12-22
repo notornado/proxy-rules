@@ -1,6 +1,6 @@
 # Profile Enhancement Merge Template for Clash Verge
 # 只放普通顶层键（rule-providers），Merge 类型能正确合并
-# RULE-SET 规则在 Rules 增强里，🗾Japan 组在 Groups 增强里
+# RULE-SET 规则在 Rules 增强里，自定义策略组在 Groups 增强里
 
 # 不要在这里覆盖 dns:。
 # Nexitally 的节点入口域名要靠订阅自带的 hosts 别名 + 私有 DoH 才能解析到可用的入口；
@@ -29,10 +29,31 @@ rule-providers:
     url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-proxy.list"
     path: ./ruleset/my-proxy.list
     interval: 3600
+  my-gpt:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gpt.list"
+    path: ./ruleset/my-gpt.list
+    interval: 3600
   my-gemini:
     type: http
     behavior: classical
     format: text
     url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gemini.list"
     path: ./ruleset/my-gemini.list
+    interval: 3600
+  my-claude:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-claude.list"
+    path: ./ruleset/my-claude.list
+    interval: 3600
+  my-ai-other:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-ai-other.list"
+    path: ./ruleset/my-ai-other.list
     interval: 3600

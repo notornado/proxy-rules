@@ -9,9 +9,9 @@ desc: 统一规则集 + 固定 DNS（不依赖机场私有 DoH）
 #
 # Stash 覆写的合并规则：**同名数组会插入到原配置数组的最前面**，
 # 加了 `#!replace` 的键则整个替换原配置的值。
-# 所以下面 rules 里那四条会自动排在订阅自带的 7544 条规则之前，不需要额外指定顺序。
+# 所以下面 rules 里七条会自动排在订阅自带的 7544 条规则之前，不需要额外指定顺序。
 #
-# 更新时间：2026-10-22
+# 更新时间：2026-12-23
 
 # ============================================================
 # DNS：替换订阅自带的机场私有 DoH（iqsjp.com / destitute2725.com 等）
@@ -32,11 +32,36 @@ dns:
     - 119.29.29.29
 
 # ============================================================
-# 订阅里没有日本节点组，从全部节点里按名字筛一个出来。
+# Claude 先沿用订阅 AI 的选择，也可以在新组内单独选节点。
+# 其余三组跟随 Proxies。日本节点组按旗帜筛选。
 # 机场那 3 个用来显示流量/到期的假节点（"30.46 G | 500.00 G" 之类）
 # 名字里不含 🇯🇵，天然不会被选进来，所以不需要额外的排除规则。
 # ============================================================
 proxy-groups:
+  - name: GPT
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: Gemini
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: Claude
+    type: select
+    proxies: [AI, Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
+  - name: 其他 AI
+    type: select
+    proxies: [Proxies]
+    include-all: true
+    exclude-filter: '(?i)(Expire|Traffic Reset|G \| |剩余|官网|过期|到期)'
+
   - name: 🗾Japan
     type: select
     include-all: true
@@ -60,12 +85,33 @@ rule-providers:
     url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-japan.list"
     path: ./ruleset/my-japan.list
     interval: 3600
+  my-gpt:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gpt.list"
+    path: ./ruleset/my-gpt.list
+    interval: 3600
   my-gemini:
     type: http
     behavior: classical
     format: text
     url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-gemini.list"
     path: ./ruleset/my-gemini.list
+    interval: 3600
+  my-claude:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-claude.list"
+    path: ./ruleset/my-claude.list
+    interval: 3600
+  my-ai-other:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/notornado/proxy-rules/main/my-ai-other.list"
+    path: ./ruleset/my-ai-other.list
     interval: 3600
   my-proxy:
     type: http
@@ -76,12 +122,13 @@ rule-providers:
     interval: 3600
 
 # ============================================================
-# 顺序即优先级。这四条会被插到订阅规则最前面。
-# Gemini 从订阅默认的 AI 分组挪到 Google 分组
-# （AI 分组用的是带 DIP 的固定 IP 节点，Gemini 在上面经常打不开）
+# 顺序即优先级。这七条会被插到订阅规则最前面。
 # ============================================================
 rules:
   - RULE-SET,my-direct,DIRECT
   - RULE-SET,my-japan,🗾Japan
-  - RULE-SET,my-gemini,Google
+  - RULE-SET,my-gpt,GPT
+  - RULE-SET,my-gemini,Gemini
+  - RULE-SET,my-claude,Claude
+  - RULE-SET,my-ai-other,其他 AI
   - RULE-SET,my-proxy,Proxies
